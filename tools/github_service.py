@@ -1,3 +1,18 @@
+import requests
+from datetime import datetime, timedelta
+
+from config import (
+    GITHUB_API_URL,
+    GITHUB_RESULTS_PER_QUERY,
+    GITHUB_MIN_STARS,
+    QUERY_CONFIGS,
+    MINIMUM_RELEVANCE_SCORE,
+    AI_BOOST_SCORE,
+    AI_BOOST_KEYWORDS,
+    RELEVANCE_KEYWORDS,
+    NEGATIVE_KEYWORDS,
+)
+
 def fetch_github_trending():
 
     url = "https://api.github.com/search/repositories"
