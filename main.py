@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 
 from tools.rss_service import fetch_rss_entries
 from tools.github_service import fetch_github_trending
+from tools.report_service import generate_report
 
 from config import (
     #RSS_FEEDS,
@@ -28,6 +29,7 @@ from config import (
 #RSS_FEEDS = [
 #    "https://hnrss.org/frontpage",
 #]
+"""
 CATEGORIES = {
     "AI Research": [
         "ai",
@@ -93,26 +95,13 @@ NEGATIVE_KEYWORDS = [
     "game bot",
     "auto fishing",
 ]
-
+"""
 brief_entries = []
 
+brief_entries = fetch_rss_entries() or []
 
-
-brief_entries = fetch_rss_entries()
-
-timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-
-os.makedirs("briefs", exist_ok=True)
-filename = f"briefs/daily_brief_{timestamp}.md"
-
-github_entries = fetch_github_trending()
+github_entries = fetch_github_trending() or []
 
 brief_entries.extend(github_entries)
-with open(filename, "w", encoding="utf-8") as file:
 
-    file.write(f"# Daily AI Brief — {timestamp}\n\n")
-
-    for entry in brief_entries:
-        file.write(entry)
-
-print(f"\nBrief saved as: {filename}")
+generate_report(brief_entries)
