@@ -1,16 +1,10 @@
-from tools.rss_service import fetch_rss_entries
-from tools.github_service import fetch_github_trending
-from tools.report_service import generate_report
+from agents.orchestrator import Orchestrator
 
 
 def main():
-    brief_entries = fetch_rss_entries() or []
+    orchestrator = Orchestrator()
 
-    github_entries = fetch_github_trending() or []
-
-    brief_entries.extend(github_entries)
-
-    report_path = generate_report(brief_entries)
+    report_path = orchestrator.run()
 
     print(f"\nBrief saved as: {report_path}")
 
