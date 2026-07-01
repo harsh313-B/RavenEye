@@ -32,6 +32,6 @@ def generate_report(brief_entries):
         for entry in brief_entries:
             file.write(entry)
 
-    print(f"\nBrief saved as: {filename}")
+    #print(f"\nBrief saved as: {filename}")
 
     return filename

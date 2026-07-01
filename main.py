@@ -1,107 +1,19 @@
-import re 
-import os
-import requests
-import feedparser
-from bs4 import BeautifulSoup
-from datetime import datetime, timedelta
-
 from tools.rss_service import fetch_rss_entries
 from tools.github_service import fetch_github_trending
 from tools.report_service import generate_report
 
-from config import (
-    #RSS_FEEDS,
-    RSS_ENTRY_LIMIT,
-    OUTPUT_DIRECTORY,
-    REPORT_PREFIX,
-    REPORT_TITLE,
-    GITHUB_API_URL,
-    GITHUB_RESULTS_PER_QUERY,
-    GITHUB_MIN_STARS,
-    QUERY_CONFIGS,
-    MINIMUM_RELEVANCE_SCORE,
-    AI_BOOST_SCORE,
-    AI_BOOST_KEYWORDS,
-    CATEGORIES,
-    RELEVANCE_KEYWORDS,
-    NEGATIVE_KEYWORDS,
-)
-#RSS_FEEDS = [
-#    "https://hnrss.org/frontpage",
-#]
-"""
-CATEGORIES = {
-    "AI Research": [
-        "ai",
-        "llm",
-        "machine learning",
-        "deep learning",
-        "neural network",
-    ],
 
-    "Internships": [
-        "internship",
-        "hiring",
-        "career",
-        "job",
-        "opportunity",
-    ],
+def main():
+    brief_entries = fetch_rss_entries() or []
 
-    "Python": [
-        "python",
-        "pytorch",
-        "django",
-        "flask",
-    ],
+    github_entries = fetch_github_trending() or []
 
-    "Open Source": [
-        "open source",
-        "github",
-        "self-hosted",
-    ],
+    brief_entries.extend(github_entries)
 
-    "Automation": [
-        "agent",
-        "automation",
-        "workflow",
-        "tool",
-    ]
-}
+    report_path = generate_report(brief_entries)
 
-RELEVANCE_KEYWORDS = [
-    "ai",
-    "llm",
-    "agent",
-    "rag",
-    "python",
-    "pytorch",
-    "automation",
-    "machine learning",
-    "deep learning",
-    "data",
-    "open source",
-]
+    print(f"\nBrief saved as: {report_path}")
 
-NEGATIVE_KEYWORDS = [
-    "roblox",
-    "discord booster",
-    "token generator",
-    "free download",
-    "cookie extractor",
-    "pumpfun",
-    "crypto",
-    "trading bot",
-    "meme coin",
-    "game bot",
-    "auto fishing",
-]
-"""
-brief_entries = []
 
-brief_entries = fetch_rss_entries() or []
-
-github_entries = fetch_github_trending() or []
-
-brief_entries.extend(github_entries)
-
-generate_report(brief_entries)
+if __name__ == "__main__":
+    main()
