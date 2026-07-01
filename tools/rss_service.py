@@ -3,6 +3,11 @@ import feedparser
 from bs4 import BeautifulSoup
 import config
 
+from tools.utils import (
+    clean_html,
+    normalize_text,
+)
+
 def fetch_rss_entries():
     brief_entries = []
 

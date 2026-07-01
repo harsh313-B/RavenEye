@@ -1,6 +1,12 @@
 import requests
 from datetime import datetime, timedelta
 
+from tools.utils import (
+    calculate_relevance_score,
+    calculate_opportunity_rank,
+    contains_negative_keywords,
+)
+
 from config import (
     GITHUB_API_URL,
     GITHUB_RESULTS_PER_QUERY,
