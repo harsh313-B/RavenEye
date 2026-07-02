@@ -4,3 +4,4 @@ tools/__pycache__
 tools/__pycache__/github_service.cpython-310.pyc
 tools/__pycache__/rss_service.cpython-310.pyc
 /tools/__pycache__
+/.vscode

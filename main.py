@@ -1,4 +1,4 @@
-from agents.orchestrator import Orchestrator
+from orchestrator import Orchestrator
 
 
 def main():
