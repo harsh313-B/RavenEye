@@ -1,64 +1,74 @@
 # RavenEye - System Architecture
 
-**Project Name:** RavenEye
+**Project:** RavenEye
 
-**Version:** 0.1.0
+**Version:** 1.0.0
 
-**Status:** Draft
+**Status:** Implemented
 
-**Document Type:** System Architecture
+**Architecture:** Modular Multi-Agent System
 
 ---
 
 # 1. Overview
 
-RavenEye follows a modular, multi-agent architecture.
+RavenEye follows a modular, agent-based architecture where every component has a single responsibility.
 
-Each agent is responsible for a single task.
+The Orchestrator coordinates all agents while reusable functionality is implemented as shared services inside the `tools/` package.
 
-Agents do not perform work outside their responsibility.
-
-The Orchestrator coordinates the execution of all agents.
+This design improves maintainability, extensibility, and testing.
 
 ---
 
 # 2. High-Level Architecture
 
 ```
-                 User / CLI
-                      │
-                      ▼
-                Orchestrator Agent
-                      │
-      ┌───────────────┼────────────────┐
-      │               │                │
-      ▼               ▼                ▼
- RSS Agent      GitHub Agent   Internship Agent
-      │               │                │
-      └───────────────┼────────────────┘
-                      ▼
-          Skills Intelligence Agent
-                      ▼
-              Report Generator Agent
-                      ▼
-              Markdown Intelligence Report
+                    User / CLI
+                         │
+                         ▼
+                   main.py
+                         │
+                         ▼
+                 Orchestrator
+                         │
+         ┌───────────────┼───────────────┐
+         │               │               │
+         ▼               ▼               ▼
+     RSS Agent      GitHub Agent    Report Agent
+         │               │               │
+         └───────────────┼───────────────┘
+                         ▼
+            Markdown Intelligence Report
+                         │
+                         ▼
+                 MCP Integration Layer
+                         │
+                         ▼
+                 External MCP Clients
 ```
-
-Future agents can be added without modifying existing agents.
 
 ---
 
-# 3. Core Components
+# 3. Implemented Components
+
+## Main Entry
+
+Responsibilities
+
+- Starts RavenEye
+- Creates the Orchestrator
+- Launches the intelligence pipeline
+
+---
 
 ## Orchestrator
 
 Responsibilities
 
-* Starts the workflow
-* Invokes agents
-* Collects results
-* Handles failures
-* Produces final output
+- Coordinate all agents
+- Execute the workflow
+- Collect outputs
+- Produce final report
 
 ---
 
@@ -66,18 +76,18 @@ Responsibilities
 
 Responsibilities
 
-* Read RSS feeds
-* Parse entries
-* Clean HTML
-* Categorize articles
+- Read RSS feeds
+- Parse entries
+- Remove HTML
+- Categorize AI news
 
 Input
 
-RSS feeds
+- RSS Feeds
 
 Output
 
-Structured news items
+- Structured news entries
 
 ---
 
@@ -85,177 +95,171 @@ Structured news items
 
 Responsibilities
 
-* Query GitHub
-* Remove duplicates
-* Score repositories
-* Rank opportunities
+- Query GitHub API
+- Score repositories
+- Rank opportunities
+- Remove duplicates
 
 Input
 
-GitHub API
+- GitHub REST API
 
 Output
 
-Structured repository data
+- Ranked repositories
 
 ---
 
-## Internship Agent
+## Report Agent
 
 Responsibilities
 
-* Search internship sources
-* Extract opportunities
-* Rank openings
-* Remove duplicates
+- Merge collected intelligence
+- Generate Markdown reports
+- Save reports to disk
 
 Input
 
-Career sources
+- RSS entries
+- GitHub repositories
 
 Output
 
-Structured internship data
+- Markdown Intelligence Report
 
 ---
 
-## Skills Intelligence Agent
+# 4. Shared Services
 
-Responsibilities
+Reusable logic is located inside `tools/`.
 
-* Extract technologies
-* Detect required skills
-* Track trends
-* Generate learning recommendations
+Current services include:
 
-Input
+- rss_service.py
+- github_service.py
+- report_service.py
+- utils.py
 
-News
-Repositories
-Internships
+Services never communicate directly with each other.
 
-Output
-
-Skill insights
-
----
-
-## Report Generator
-
-Responsibilities
-
-* Merge agent outputs
-* Generate Markdown reports
-* Produce human-readable summaries
-
----
-
-# 4. Shared Tools
-
-Agents should never duplicate utility logic.
-
-Reusable functionality belongs in the tools directory.
-
-Examples
-
-* RSS parser
-* GitHub API client
-* Markdown generator
-* Scoring engine
-* Filters
-* Validators
+Agents consume services.
 
 ---
 
 # 5. Folder Structure
 
-```
+```text
 RavenEye/
 
 ├── agents/
+│   ├── base_agent.py
+│   ├── rss_agent.py
+│   ├── github_agent.py
+│   └── report_agent.py
 │
 ├── tools/
+│   ├── rss_service.py
+│   ├── github_service.py
+│   ├── report_service.py
+│   └── utils.py
 │
-├── reports/
+├── Integrations/
+│   └── server.py
 │
-├── tests/
+├── Documents/
+├── briefs/
 │
-├── docs/
-│
+├── orchestrator.py
 ├── config.py
-│
-├── main.py
-│
-├── SPEC.md
-│
-├── ARCHITECTURE.md
-│
-├── AGENTS.md
-│
-├── ROADMAP.md
-│
-└── README.md
+└── main.py
 ```
 
 ---
 
-# 6. Design Principles
+# 6. Data Flow
 
-* One responsibility per agent.
-* One responsibility per tool.
-* Prefer composition over duplication.
-* Preserve backward compatibility.
-* Keep agents independent.
-* Keep modules testable.
-
----
-
-# 7. Data Flow
-
-1. Orchestrator starts execution.
-2. RSS Agent collects news.
-3. GitHub Agent discovers repositories.
-4. Internship Agent gathers opportunities.
-5. Skills Intelligence Agent analyzes collected data.
-6. Report Generator creates the final report.
-7. Report is written to the reports directory.
-
----
-
-# 8. Future Expansion
-
-The architecture is designed to support additional agents without redesign.
-
-Potential future agents include:
-
-* arXiv Research Agent
-* Hugging Face Agent
-* Reddit Intelligence Agent
-* YouTube Intelligence Agent
-* Conference Agent
-* Trend Analysis Agent
-* Notification Agent
+```
+User
+  │
+  ▼
+main.py
+  │
+  ▼
+Orchestrator
+  │
+  ├── RSS Agent
+  │       │
+  │       ▼
+  │   RSS Service
+  │
+  ├── GitHub Agent
+  │       │
+  │       ▼
+  │ GitHub Service
+  │
+  └── Report Agent
+          │
+          ▼
+ Report Service
+          │
+          ▼
+ Markdown Report
+```
 
 ---
 
-# 9. External Integrations
+# 7. MCP Integration
 
-Planned integrations include:
+RavenEye exposes its capabilities using the Model Context Protocol.
 
-* Model Context Protocol (MCP)
-* Antigravity CLI
-* GitHub API
-* RSS feeds
-* Additional public APIs as required
+Available MCP tools
+
+- scan_rss
+- scan_github
+- generate_report
+- run_pipeline
+
+The MCP server acts as an interface between RavenEye and external MCP clients such as the MCP Inspector.
+
+---
+
+# 8. Design Principles
+
+The implementation follows these principles:
+
+- Single Responsibility Principle
+- Modular architecture
+- Reusable services
+- Loose coupling
+- High cohesion
+- Configuration-driven behavior
+- Extensible design
+
+---
+
+# 9. Future Expansion
+
+The architecture is intentionally designed to support new agents without major redesign.
+
+Planned agents include:
+
+- Skills Intelligence Agent
+- Internship Agent
+- arXiv Agent
+- Hugging Face Agent
+- Reddit Agent
+- Conference Agent
+- Trend Analysis Agent
+
+These additions will integrate through the Orchestrator while preserving the existing architecture.
 
 ---
 
 # 10. Architecture Rules
 
-* Agents communicate through the Orchestrator.
-* Agents do not call each other directly.
-* Shared logic belongs in tools.
-* Configuration belongs in config.py.
-* Reports are generated only by the Report Generator.
-* New functionality should be added by extending the architecture, not by modifying unrelated components whenever possible.
-
+- Agents do not call each other directly.
+- All coordination occurs through the Orchestrator.
+- Shared logic belongs in `tools/`.
+- Configuration belongs in `config.py`.
+- Reports are generated only by the Report Agent.
+- New functionality should be added by extending the architecture rather than modifying unrelated modules.
