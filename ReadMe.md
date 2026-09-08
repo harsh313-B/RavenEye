@@ -1,5 +1,7 @@
 # RavenEye
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/harsh313-b-raveneye-u4allv)](https://m8ven.ai/mcp/harsh313-b-raveneye-u4allv)
+
 > **A modular multi-agent AI intelligence platform that discovers, analyzes, ranks, and summarizes high-value AI news and GitHub opportunities into actionable intelligence reports.**
 
 ---
